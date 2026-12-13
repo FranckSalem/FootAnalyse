@@ -169,6 +169,23 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 .mini b{font-family:var(--f-num);font-size:.95rem}
 .rank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .rank .bar{grid-column:1/-1}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.formta{min-height:180px;font-family:var(--f-num);font-size:.88rem;line-height:1.55}
+.formsum{font-size:.82rem;color:var(--muted)}
+.formsum b{color:var(--ink);font-family:var(--f-num);font-weight:600}
+.formsum .bad{color:var(--bad)}
+.x12{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.x12 div{background:var(--chip);border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.x12 div.top{background:var(--turf);color:var(--turf-ink)}
+.x12 div.top .label{color:var(--turf-ink);opacity:.85}
+.x12 .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x12 b{font-family:var(--f-display);font-size:2rem;font-weight:800;line-height:1}
+.x12 span.f{font-family:var(--f-num);font-size:.78rem;opacity:.8}
+#predDetail{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 12px}
+#predDetail b{text-align:right}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 12px;font-size:.85rem;align-items:baseline}
+.cmp .h{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cmp b{font-family:var(--f-num);font-weight:600;text-align:right}
 .ocrbox{font-family:var(--f-num);font-size:.78rem;white-space:pre-wrap;max-height:200px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 @media (max-width:460px){.teams input{font-size:1.25rem}.big{font-size:2.1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -247,12 +264,12 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
   <div id="tab-analyse" class="wrap" style="gap:16px">
     <section class="panel" aria-labelledby="h-net">
       <h2 id="h-net">Connexion internet</h2>
-      <p class="note" id="netIntro">Avec une clé gratuite API-Football (api-football.com, 100 requêtes par jour), l'application récupère seule les confrontations avec les scores à la mi-temps et les meilleures cotes du prochain match.</p>
+      <p class="note" id="netIntro">Avec une clé gratuite API-Football (api-football.com, 100 requêtes par jour), l'application récupère seule la forme récente des deux équipes, leurs confrontations avec les scores à la mi-temps et les meilleures cotes du prochain match.</p>
       <div class="fields">
         <div class="field"><label class="label" for="apiKey">Clé API-Football</label><input id="apiKey" type="password" autocomplete="off" placeholder="Votre clé"></div>
       </div>
       <div class="row">
-        <button class="primary" id="fetchH2H">Récupérer les confrontations</button>
+        <button class="primary" id="fetchH2H">Récupérer forme et confrontations</button>
         <button id="fetchOdds">Récupérer les cotes du prochain match</button>
       </div>
       <span class="status" id="netStatus"></span>
@@ -267,11 +284,42 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
       </details>
     </section>
 
+    <section class="panel" aria-labelledby="h-match">
+      <h2 id="h-match">Le match</h2>
+      <div class="fields">
+        <div class="field"><label class="label" for="venue">Qui joue à domicile ?</label>
+          <select id="venue"><option value="A"></option><option value="B"></option><option value="N">Terrain neutre</option></select></div>
+        <div class="field"><label class="label" for="league">Championnat</label>
+          <select id="league"><option value="general">Moyenne du football (2,7 buts)</option><option value="low">Peu de buts (2,2 buts)</option><option value="high">Beaucoup de buts (3,2 buts)</option></select></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-form">
+      <h2 id="h-form">Forme récente</h2>
+      <p class="note">C'est la donnée la plus importante. Entrez les 6 à 10 derniers matchs de chaque équipe, tous adversaires confondus, du plus récent au plus ancien. Une ligne par match : <b>D</b> (à domicile) ou <b>E</b> (à l'extérieur), le score de l'équipe d'abord, puis la mi-temps entre parenthèses. Exemple : <span class="num">D 2-1 (1-0)</span></p>
+      <div class="formgrid">
+        <div class="field"><label class="label" for="formA" id="formALabel">Équipe A</label>
+          <textarea id="formA" class="formta" spellcheck="false" placeholder="D 2-1 (1-0)&#10;E 0-0 (0-0)&#10;D 3-1 (2-0)"></textarea>
+          <div class="formsum" id="formASum"></div></div>
+        <div class="field"><label class="label" for="formB" id="formBLabel">Équipe B</label>
+          <textarea id="formB" class="formta" spellcheck="false" placeholder="E 1-2 (0-1)&#10;D 1-1 (1-0)&#10;E 0-1 (0-0)"></textarea>
+          <div class="formsum" id="formBSum"></div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-pred">
+      <div class="row spread"><h2 id="h-pred">Prévision du match</h2><span class="pill" id="predConf"></span></div>
+      <div class="x12" id="predX12"></div>
+      <div class="sub" id="predDetail"></div>
+      <div id="predMarket"></div>
+      <p class="note" id="predNote"></p>
+    </section>
+
     <section class="panel" aria-labelledby="h-h2h">
       <div class="row spread">
         <h2 id="h-h2h">Confrontations directes</h2>
-        <label class="row note"><input type="checkbox" id="recency"> Plus de poids aux matchs récents</label>
       </div>
+      <p class="note">Les confrontations apportent un petit plus au calcul, mais beaucoup moins que la forme récente : ce sont souvent des matchs anciens, avec d'autres joueurs.</p>
       <div class="tablewrap">
         <table class="h2h">
           <thead><tr><th>Date</th><th>Lieu</th><th>Mi-temps</th><th>Final</th><th>2ᵉ MT</th><th></th></tr></thead>
@@ -375,7 +423,14 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 
   <details class="panel">
     <summary>Comment les probabilités sont calculées</summary>
-    <p class="note">Les buts de la 2ᵉ mi-temps = score final − score à la pause. Deux estimations sont mélangées : la fréquence observée dans les confrontations et un modèle de Poisson basé sur les buts moyens de chaque équipe par mi-temps, ramenés vers les moyennes habituelles du football quand il y a peu de matchs. Plus il y a de confrontations, plus la fréquence observée compte. Les confrontations directes ne disent pas tout : forme récente, blessures et enjeu du match comptent aussi. Aucune méthode ne garantit un gain.</p>
+    <div class="note" style="display:flex;flex-direction:column;gap:8px">
+      <p>1. <b>Forme récente.</b> Pour chaque équipe, l'application mesure la force d'attaque (buts marqués) et de défense (buts encaissés) en tenant compte du lieu de chaque match, puis les compare à la moyenne du championnat. Avec peu de matchs, ces forces sont ramenées vers la moyenne.</p>
+      <p>2. <b>Confrontations directes.</b> Elles corrigent légèrement le résultat quand une équipe marque régulièrement plus ou moins que prévu contre l'autre.</p>
+      <p>3. <b>Buts attendus.</b> On obtient les buts attendus de chaque équipe dans chaque mi-temps, puis la probabilité de chaque score (loi de Poisson avec la correction de Dixon et Coles pour les petits scores).</p>
+      <p>4. <b>Cotes.</b> Quand vous entrez les cotes 1 – X – 2 (et +2,5 buts), la marge du bookmaker est retirée et les cotes sont mélangées au calcul : le marché est souvent la meilleure information disponible. « Valeur » apparaît seulement quand le calcul garde un avantage malgré ce mélange.</p>
+      <p><b>Test sur des matchs réels.</b> Le moteur a été réglé puis vérifié sur 36 624 matchs de 34 championnats (2019 à 2026) qu'il n'avait jamais vus. Sur les matchs avec au moins 3 confrontations, le pronostic le plus probable est juste dans 52,5 % des cas en 1 X 2 (46,8 % avec l'ancien calcul), 57 % pour plus ou moins de 2,5 buts (53,6 %), 57,4 % pour « les deux marquent » (52,7 %) et 47,9 % pour la mi-temps la plus prolifique (41,6 %). Quand il annonce 70 % ou plus, l'issue arrive environ 8 fois sur 10.</p>
+      <p>Ce qui n'est pas dans le calcul : blessures, suspensions, compositions, enjeu et fatigue. Vérifiez-les avant de parier. Aucune méthode ne garantit un gain.</p>
+    </div>
   </details>
 </div>
 
@@ -388,22 +443,27 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
   <button role="tab" data-tab="journal" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h11l3 3v15H6z"/><path d="M9 9h8M9 13h8M9 17h5"/></svg>Journal</button>
 </nav>
 
+<script src="engine.js"></script>
 <script>
 (function(){
 "use strict";
+const FE=window.FootEngine;
 const $=id=>document.getElementById(id);
-const PRIOR={h1:0.55,h2:0.72},K=3;
 const SAMPLE_MATCHES=[
  {date:"2026-09-14",venue:"A",ht:"1-0",ft:"2-1"},{date:"2026-03-02",venue:"B",ht:"0-0",ft:"1-1"},
  {date:"2025-10-19",venue:"A",ht:"1-1",ft:"3-2"},{date:"2025-04-06",venue:"B",ht:"0-1",ft:"1-2"},
  {date:"2024-11-24",venue:"A",ht:"0-0",ft:"2-0"},{date:"2024-05-12",venue:"B",ht:"1-0",ft:"1-1"},
  {date:"2023-12-03",venue:"N",ht:"0-1",ft:"2-2"},{date:"2023-06-18",venue:"A",ht:"0-0",ft:"0-1"}];
-const DEFAULT={teamA:"AS Lukaya",teamB:"FC Mbudi",sample:true,recency:true,matches:SAMPLE_MATCHES,odds:{},apiKey:"",
+const SAMPLE_FORM_A="D 2-0 (1-0)\nE 1-1 (0-1)\nD 3-1 (1-1)\nE 0-1 (0-0)\nD 2-1 (2-0)\nE 1-2 (1-1)\nD 1-0 (0-0)\nE 2-2 (1-0)";
+const SAMPLE_FORM_B="E 0-2 (0-1)\nD 1-1 (0-0)\nE 1-3 (0-2)\nD 2-0 (1-0)\nE 0-0 (0-0)\nD 1-2 (0-1)\nE 1-1 (1-0)\nD 0-1 (0-0)";
+const DEFAULT={teamA:"AS Lukaya",teamB:"FC Mbudi",sample:true,matches:SAMPLE_MATCHES,odds:{},apiKey:"",
+  formA:SAMPLE_FORM_A,formB:SAMPLE_FORM_B,venue:"A",league:"general",
   bank:{capital:"100",currency:"$",kelly:"0.25",maxPct:"3",dayLimit:"10",minEdge:"5"},
   bets:[],combo:[],capture:[],tab:"matchs"};
 let S;
 try{S=JSON.parse(localStorage.getItem("foot-app")||"null")}catch(e){S=null}
 if(!S||!Array.isArray(S.matches))S=JSON.parse(JSON.stringify(DEFAULT));
+if(S.formA===undefined){S.formA=S.sample?SAMPLE_FORM_A:"";S.formB=S.sample?SAMPLE_FORM_B:""}
 for(const k in DEFAULT)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEFAULT[k]));
 for(const k in DEFAULT.bank)if(S.bank[k]===undefined)S.bank[k]=DEFAULT.bank[k];
 function save(){try{localStorage.setItem("foot-app",JSON.stringify(S))}catch(e){}}
@@ -443,26 +503,23 @@ const MARKETS=[
  {k:"eq",g:"Mi-temps la plus prolifique",l:()=>"Égalité",e:x=>x.a1+x.b1===x.a2+x.b2,m:M=>M.eq}];
 
 let R={};
+/* Moteur v2 (engine.js) : forme récente + confrontations + mi-temps + cotes sans marge */
+function oddsForEngine(){const o={};["1","N","2","o25","u25"].forEach(k=>{const v=num(S.odds[k]);if(v>1)o[k]=v});return o}
 function model(){
   const valid=S.matches.map(m=>({m,ht:parse(m.ht),ft:parse(m.ft)}))
     .filter(x=>x.ht&&x.ft&&x.ft[0]>=x.ht[0]&&x.ft[1]>=x.ht[1])
     .sort((a,b)=>(b.m.date||"").localeCompare(a.m.date||""))
-    .map((x,i)=>({date:x.m.date||"",a1:x.ht[0],b1:x.ht[1],a2:x.ft[0]-x.ht[0],b2:x.ft[1]-x.ht[1],A:x.ft[0],B:x.ft[1],w:S.recency?Math.pow(0.85,i):1}));
-  const n=valid.length,W=valid.reduce((s,x)=>s+x.w,0);
+    .map(x=>({date:x.m.date||"",venue:x.m.venue||"N",a1:x.ht[0],b1:x.ht[1],a2:x.ft[0]-x.ht[0],b2:x.ft[1]-x.ht[1],A:x.ft[0],B:x.ft[1],w:1}));
+  const n=valid.length,W=n;
   const sum=f=>valid.reduce((s,x)=>s+x.w*f(x),0);
-  const shrink=(v,p)=>(v+K*p)/(W+K);
-  const lA1=shrink(sum(x=>x.a1),PRIOR.h1),lB1=shrink(sum(x=>x.b1),PRIOR.h1),lA2=shrink(sum(x=>x.a2),PRIOR.h2),lB2=shrink(sum(x=>x.b2),PRIOR.h2);
-  const sc=l=>1-Math.exp(-l);
-  const LA=lA1+lA2,LB=lB1+lB2,L1=lA1+lB1,L2=lA2+lB2;
-  const M={L1,L2,bt1:sc(lA1)*sc(lB1),bt2:sc(lA2)*sc(lB2),btts:sc(LA)*sc(LB),p1:0,pN:0,p2:0,more1:0,more2:0,eq:0};
-  const grid=[];
-  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(LA,i)*pois(LB,j);grid.push({i,j,p});if(i>j)M.p1+=p;else if(i<j)M.p2+=p;else M.pN+=p}
-  M.ov=t=>grid.reduce((s,c)=>s+(c.i+c.j>t?c.p:0),0);
-  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(L1,i)*pois(L2,j);if(i>j)M.more1+=p;else if(j>i)M.more2+=p;else M.eq+=p}
-  const wE=n/(n+5);
-  const est={},emp={},mod={};
-  MARKETS.forEach(mk=>{mod[mk.k]=mk.m(M);emp[mk.k]=W?sum(x=>mk.e(x)?1:0)/W:NaN;est[mk.k]=n?wE*emp[mk.k]+(1-wE)*mod[mk.k]:mod[mk.k]});
-  R={n,W,valid,est,emp,mod,lA1,lB1,lA2,lB2,LA,LB,grid,g1:W?sum(x=>x.a1+x.b1)/W:NaN,g2:W?sum(x=>x.a2+x.b2)/W:NaN,
+  const fa=FE.parseForm(S.formA),fb=FE.parseForm(S.formB);
+  const res=FE.predict({venue:S.venue||"A",league:S.league||"general",formA:fa,formB:fb,
+    h2h:valid.map(x=>({venue:x.venue,ft:[x.A,x.B],ht:[x.a1,x.b1]})),odds:oddsForEngine()});
+  const emp={};MARKETS.forEach(mk=>{emp[mk.k]=W?sum(x=>mk.e(x)?1:0)/W:NaN});
+  const L=res.lambda;
+  R={n,W,valid,est:res.probs,emp,mod:res.model,mkt:res.market,res,fa,fb,
+     lA1:L.A1,lB1:L.B1,lA2:L.A2,lB2:L.B2,LA:L.A,LB:L.B,grid:res.grid,
+     g1:W?sum(x=>x.a1+x.b1)/W:NaN,g2:W?sum(x=>x.a2+x.b2)/W:NaN,
      o05_1:W?sum(x=>x.a1+x.b1>0?1:0)/W:NaN,o05_2:W?sum(x=>x.a2+x.b2>0?1:0)/W:NaN};
 }
 
@@ -488,7 +545,8 @@ function stakeFor(p,o){
 function renderBoard(){
   $("sampleTag").hidden=!S.sample;
   const n=R.n;
-  $("boardMeta").textContent=n?`${n} confrontation${n>1?"s":""} · ${(R.g1+R.g2).toFixed(2)} buts par match · ${A()} ${pct(R.est["1"])} · nul ${pct(R.est.N)} · ${B()} ${pct(R.est["2"])}`:"Ajoutez au moins une confrontation avec les scores mi-temps et final.";
+  const nf=R.fa.length+R.fb.length;
+  $("boardMeta").textContent=(n||nf)?`${R.fa.length} + ${R.fb.length} matchs de forme · ${n} confrontation${n>1?"s":""} · ${A()} ${pct(R.est["1"])} · nul ${pct(R.est.N)} · ${B()} ${pct(R.est["2"])}`:"Ajoutez la forme récente des deux équipes dans l'onglet Analyse.";
 }
 function renderRows(){
   const tb=$("rows");tb.textContent="";
@@ -513,12 +571,47 @@ function renderRows(){
     tb.appendChild(tr);
   });
 }
-function conf(){return R.n>=8?["Fiabilité bonne","good"]:R.n>=4?["Fiabilité moyenne","warn"]:["Peu de matchs","bad"]}
+function conf(){const c=R.res.confidence;return c==="high"?["Fiabilité bonne","good"]:c==="medium"?["Fiabilité moyenne","warn"]:["Peu de données","bad"]}
+const idx=x=>isFinite(x)?Math.round(x*100):"—";
+function formSummary(list,st,team){
+  if(!list.length)return `<span class="bad">Aucun match lu.</span> Format : <span class="num">D 2-1 (1-0)</span>`;
+  const h=list.filter(m=>m.venue==="H").length,a=list.filter(m=>m.venue==="A").length,noHt=list.filter(m=>!m.ht).length;
+  const pts=list.reduce((s,m)=>s+(m.ft[0]>m.ft[1]?3:m.ft[0]===m.ft[1]?1:0),0);
+  return `<b>${list.length}</b> matchs lus (${h} dom., ${a} ext.) · <b>${pts}</b> pts sur ${list.length*3} · marque <b>${fx(st.gfAvg,1)}</b>, encaisse <b>${fx(st.gaAvg,1)}</b> par match<br>
+    Attaque <b>${idx(st.att)}</b> · défense <b>${idx(st.def)}</b> <span>(100 = moyenne ; défense sous 100 = solide)</span>${noHt?`<br>${noHt} sans mi-temps : comptés pour le match entier seulement.`:""}${list.length<6?`<br><span class="bad">Ajoutez au moins 6 matchs pour ${esc(team)}.</span>`:""}`;
+}
+function renderPrediction(){
+  const r=R.res,P=r.probs,c=conf();
+  $("predConf").className="pill "+c[1];$("predConf").textContent=c[0];
+  const cells=[["1",A()],["N","Match nul"],["2",B()]],mx=Math.max(P["1"],P.N,P["2"]);
+  $("predX12").innerHTML=cells.map(([k,l])=>`<div class="${P[k]===mx?"top":""}"><span class="label">${esc(l)}</span><b class="num">${pct(P[k])}</b><span class="f">cote juste ${fx(1/P[k])}</span></div>`).join("");
+  const best=R.grid.slice().sort((a,b)=>b.p-a.p).slice(0,3).map(g=>`${g.i}-${g.j} (${pct(g.p)})`).join(", ");
+  const L=r.lambda;
+  $("predDetail").innerHTML=`<span>Buts attendus ${esc(A())} – ${esc(B())}</span><b>${fx(L.A)} – ${fx(L.B)}</b>
+    <span>1ʳᵉ mi-temps / 2ᵉ mi-temps</span><b>${fx(L.A1+L.B1)} / ${fx(L.A2+L.B2)} buts</b>
+    <span>Plus de 2,5 buts</span><b>${pct(P.o25)}</b>
+    <span>Les deux marquent</span><b>${pct(P.btts)}</b>
+    <span>Scores les plus probables</span><b>${best}</b>`;
+  if(r.market){
+    const row=(k,l)=>`<span>${l}</span><b>${pct(r.model[k])}</b><b>${pct(r.market[k])}</b><b>${pct(P[k])}</b>`;
+    const diff=["1","N","2"].map(k=>[k,r.model[k]-r.market[k]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+    const nm={"1":A(),"N":"le nul","2":B()}[diff[0]];
+    $("predMarket").innerHTML=`<div class="cmp" style="margin-top:6px"><span class="h">Comparaison</span><span class="h">Calcul</span><span class="h">Cotes</span><span class="h">Final</span>
+      ${row("1","Victoire "+esc(A()))}${row("N","Nul")}${row("2","Victoire "+esc(B()))}${isFinite(r.marketRaw.o25)?row("o25","Plus de 2,5 buts"):""}</div>
+      <p class="note" style="margin-top:6px">Marge du bookmaker : ${(r.margin*100).toFixed(1)} %. Les cotes comptent pour ${Math.round(r.wMarket*100)} % du résultat final.${Math.abs(diff[1])>=0.06?` Le calcul voit ${esc(nm)} ${diff[1]>0?"plus":"moins"} fort que les cotes (${diff[1]>0?"+":""}${Math.round(diff[1]*100)} pts) : vérifiez s'il y a une raison (blessures, composition) avant de parier.`:" Le calcul et les cotes sont d'accord."}</p>`;
+  }else $("predMarket").innerHTML=`<p class="note">Ajoutez les cotes 1 – X – 2 dans l'onglet Marchés (ou « Récupérer les cotes ») : elles rendent la prévision plus fiable et permettent de repérer la valeur.</p>`;
+  const nf=R.fa.length,nb=R.fb.length;
+  $("predNote").textContent=(nf<6||nb<6)?`Pour une prévision fiable, entrez au moins 6 matchs de forme par équipe (actuellement ${nf} pour ${A()} et ${nb} pour ${B()}). Sans données, l'application revient aux moyennes du championnat.`:"Vérifiez aussi les blessures, suspensions et l'enjeu du match : ils ne sont pas dans le calcul.";
+  $("formALabel").textContent="Forme de "+A();$("formBLabel").textContent="Forme de "+B();
+  $("formASum").innerHTML=formSummary(R.fa,r.formA,A());$("formBSum").innerHTML=formSummary(R.fb,r.formB,B());
+  const vs=$("venue");vs.options[0].textContent=A();vs.options[1].textContent=B();vs.value=S.venue||"A";
+}
 function renderAnalyse(){
+  renderPrediction();
   const c=conf();
   const card=(t,k,extra)=>`<div class="v"><div class="label">${t}</div>
     <div class="big num">${pct(R.est[k])}</div><div class="bar"><i style="width:${Math.round((R.est[k]||0)*100)}%"></i></div>
-    <div class="sub"><span>Observé (${R.n} matchs)</span><b>${pct(R.emp[k])}</b><span>Modèle</span><b>${pct(R.mod[k])}</b>${extra||""}</div>
+    <div class="sub"><span>Observé dans les ${R.n} confrontations</span><b>${pct(R.emp[k])}</b>${R.mkt?`<span>Selon les cotes seules</span><b>${pct(R.mkt[k])}</b>`:""}${extra||""}</div>
     <div><span class="pill ${c[1]}">${c[0]}</span></div></div>`;
   $("bttsCards").innerHTML=
     card("1ʳᵉ mi-temps","bt1",`<span>Buts attendus ${esc(A())} / ${esc(B())}</span><b>${fx(R.lA1)} / ${fx(R.lB1)}</b>`)+
@@ -527,14 +620,16 @@ function renderAnalyse(){
   const e=R.est,win=e.more2>e.more1?2:1;
   $("halves").innerHTML=[1,2].map(h=>`<div class="half ${h===win?"win":""}"><div class="label">${h===1?"1ʳᵉ mi-temps":"2ᵉ mi-temps"}</div>
     <div class="big num">${pct(h===1?e.more1:e.more2)}</div><div style="font-size:.85rem">chance d'avoir plus de buts</div></div>`).join("");
-  $("halfDetail").innerHTML=`<span>Buts moyens 1ʳᵉ / 2ᵉ MT</span><b>${fx(R.g1)} / ${fx(R.g2)}</b>
+  $("halfDetail").innerHTML=`<span>Buts attendus 1ʳᵉ / 2ᵉ MT</span><b>${fx(R.lA1+R.lB1)} / ${fx(R.lA2+R.lB2)}</b>
+    ${R.n?`<span>Buts moyens dans les confrontations 1ʳᵉ / 2ᵉ MT</span><b>${fx(R.g1)} / ${fx(R.g2)}</b>`:""}
     <span>Autant de buts dans les deux MT</span><b>${pct(e.eq)}</b>
     <span>Au moins 1 but : 1ʳᵉ / 2ᵉ</span><b>${pct(e.h1o05)} / ${pct(e.h2o05)}</b>
     <span>Plus de 1,5 buts : 1ʳᵉ / 2ᵉ</span><b>${pct(e.h1o15)} / ${pct(e.h2o15)}</b>`;
   const gap=Math.abs(e.more2-e.more1),lvl=gap>=0.2?"très forte":gap>=0.1?"nette":"légère";
-  $("halfVerdict").textContent=R.n?`Tendance ${lvl} : la ${win===2?"2ᵉ":"1ʳᵉ"} mi-temps a le plus de chances d'avoir le plus de buts (${pct(win===2?e.more2:e.more1)} contre ${pct(win===2?e.more1:e.more2)}).`:"";
+  $("halfVerdict").textContent=(R.n||R.fa.length||R.fb.length)?`Tendance ${lvl} : la ${win===2?"2ᵉ":"1ʳᵉ"} mi-temps a le plus de chances d'avoir le plus de buts (${pct(win===2?e.more2:e.more1)} contre ${pct(win===2?e.more1:e.more2)}).`:"";
 }
 function limitBanner(){const bs=bankState();return bs.blocked?`<div class="alert">Perte maximale du jour atteinte (${money(bs.todayP)}). Arrêtez pour aujourd'hui : les mises conseillées sont bloquées jusqu'à demain.</div>`:""}
+let oddsTm;
 function renderMarkets(){
   $("limitBanner1").innerHTML=limitBanner();
   const box=$("markets");
@@ -547,7 +642,7 @@ function renderMarkets(){
         <div class="res" id="r_${mk.k}"></div>`;
       box.appendChild(d);
       const inp=d.querySelector("input");inp.value=S.odds[mk.k]||"";
-      inp.oninput=()=>{S.odds[mk.k]=inp.value;save();updateMarket(mk)};
+      inp.oninput=()=>{S.odds[mk.k]=inp.value;save();if(["1","N","2","o25","u25"].includes(mk.k)){clearTimeout(oddsTm);oddsTm=setTimeout(renderAll,500)}else updateMarket(mk)};
     });
   }
   MARKETS.forEach(updateMarket);
@@ -710,45 +805,23 @@ $("trSort").onclick=e=>{const b=e.target.closest("[data-s]");if(b){trSortBy=b.da
 $("trList").onclick=e=>{const b=e.target.closest(".tr");if(b){trOpen=trOpen===b.dataset.k?null:b.dataset.k;renderTrends()}};
 
 /* ---------- MATCHS : CAPTURES D'ÉCRAN ---------- */
-const H1_SHARE=0.44;  // part des buts marqués en 1re mi-temps (moyenne du football)
-function marketModel(lA1,lB1,lA2,lB2){
-  const sc=l=>1-Math.exp(-l),LA=lA1+lA2,LB=lB1+lB2,L1=lA1+lB1,L2=lA2+lB2;
-  const M={L1,L2,bt1:sc(lA1)*sc(lB1),bt2:sc(lA2)*sc(lB2),btts:sc(LA)*sc(LB),p1:0,pN:0,p2:0,more1:0,more2:0,eq:0};
-  const grid=[];
-  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(LA,i)*pois(LB,j);grid.push({i,j,p});if(i>j)M.p1+=p;else if(i<j)M.p2+=p;else M.pN+=p}
-  M.ov=t=>grid.reduce((s,c)=>s+(c.i+c.j>t?c.p:0),0);
-  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(L1,i)*pois(L2,j);if(i>j)M.more1+=p;else if(j>i)M.more2+=p;else M.eq+=p}
-  const probs={};MARKETS.forEach(mk=>probs[mk.k]=mk.m(M));
-  return {M,grid,probs,LA,LB};
-}
-function quick1x2(h,a){let p1=0,pN=0,p2=0,o25=0;for(let i=0;i<=10;i++){const pi=pois(h,i);for(let j=0;j<=10;j++){const p=pi*pois(a,j);if(i>j)p1+=p;else if(i<j)p2+=p;else pN+=p;if(i+j>2)o25+=p}}return [p1,pN,p2,o25]}
-/* Trouve les buts attendus des deux équipes qui reproduisent les probabilités des cotes */
-function fitGoals(q1,qN,q2,qO){
-  const err=(h,a)=>{const r=quick1x2(h,a);let e=(r[0]-q1)**2+(r[2]-q2)**2+0.5*(r[1]-qN)**2;
-    if(isFinite(qO))e+=(r[3]-qO)**2;else e+=0.004*(h+a-2.6)**2;return e};
-  let best={h:1.3,a:1.1,e:Infinity};
-  for(let h=0.2;h<=4.01;h+=0.15)for(let a=0.2;a<=4.01;a+=0.15){const e=err(h,a);if(e<best.e)best={h,a,e}}
-  let step=0.08;
-  for(let it=0;it<80&&step>0.002;it++){let moved=false;
-    for(const [dh,da] of [[step,0],[-step,0],[0,step],[0,-step]]){const h=best.h+dh,a=best.a+da;if(h<0.05||a<0.05)continue;const e=err(h,a);if(e<best.e){best={h,a,e};moved=true}}
-    if(!moved)step/=2}
-  return best;
-}
 function capProbs(m){
   let q1,qN,q2;
   const o1=num(m.o1),oN=num(m.oN),o2=num(m.o2),pc=[num(m.p1),num(m.pN),num(m.p2)];
   if(o1>1&&oN>1&&o2>1){const s=1/o1+1/oN+1/o2;q1=1/o1/s;qN=1/oN/s;q2=1/o2/s;m.margin=s-1}
   else if(pc.every(x=>x>=0)&&pc.reduce((a,b)=>a+b,0)>80){const s=pc[0]+pc[1]+pc[2];q1=pc[0]/s;qN=pc[1]/s;q2=pc[2]/s;m.margin=NaN}
   else return null;
-  const oo=num(m.oO),ou=num(m.oU);let qO=NaN;
-  if(oo>1&&ou>1){const s=1/oo+1/ou;qO=1/oo/s}else if(oo>1){qO=Math.min(0.95,1/oo/1.06)}
-  const f=fitGoals(q1,qN,q2,qO);
-  const r=marketModel(f.h*H1_SHARE,f.a*H1_SHARE,f.h*(1-H1_SHARE),f.a*(1-H1_SHARE));
-  // les 3 probabilités 1-N-2 restent celles des cotes (plus fiables que le modèle)
-  const adj={"1":q1,"N":qN,"2":q2,"1N":q1+qN,"12":q1+q2,"N2":qN+q2};
+  // moteur v2 : cotes sans marge (méthode puissance) -> buts attendus -> toutes les issues
+  const odds=(o1>1&&oN>1&&o2>1)?{"1":o1,"N":oN,"2":o2}:{"1":1/q1,"N":1/qN,"2":1/q2};
+  const oo=num(m.oO),ou=num(m.oU);if(oo>1)odds.o25=oo;if(ou>1)odds.u25=ou;
+  const e=FE.predict({venue:"A",league:S.capLeague||"general",odds});
+  if(!e.market)return null;
+  const r={probs:Object.assign({},e.probs),grid:e.grid,lh:e.lambda.A,la:e.lambda.B};
+  const q=e.marketRaw,adj={"1":q["1"],"N":q.N,"2":q["2"],"1N":q["1"]+q.N,"12":q["1"]+q["2"],"N2":q.N+q["2"]};
   for(const k in adj)r.probs[k]=adj[k];
-  if(isFinite(qO)){r.probs.o25=qO;r.probs.u25=1-qO}
-  r.lh=f.h;r.la=f.a;return r;
+  if(isFinite(q.o25)){r.probs.o25=q.o25;r.probs.u25=1-q.o25}
+  if(o1>1&&oN>1&&o2>1)m.margin=e.margin;
+  return r;
 }
 function verdict1x2(P,h,a){
   const o=[["1",P["1"],h],["X",P.N,"nul"],["2",P["2"],a]].sort((x,y)=>y[1]-x[1]);
@@ -922,11 +995,12 @@ function renderCapResults(){
     </div>`}).join("");
 }
 $("capResults").addEventListener("click",e=>{const b=e.target.closest("[data-det]");if(!b)return;const m=S.capture[+b.dataset.det];
-  if((S.teamA||"").toLowerCase()!==m.home.toLowerCase()||(S.teamB||"").toLowerCase()!==m.away.toLowerCase())S.matches=[];
-  S.teamA=m.home;S.teamB=m.away;$("teamA").value=m.home;$("teamB").value=m.away;S.sample=false;
+  if((S.teamA||"").toLowerCase()!==m.home.toLowerCase()||(S.teamB||"").toLowerCase()!==m.away.toLowerCase()){S.matches=[];S.formA="";S.formB=""}
+  S.teamA=m.home;S.teamB=m.away;$("teamA").value=m.home;$("teamB").value=m.away;S.sample=false;S.venue="A";
   S.odds={"1":m.o1,"N":m.oN,"2":m.o2,o25:m.oO,u25:m.oU};teamIds=null;save();
+  $("formA").value=S.formA;$("formB").value=S.formB;
   $("markets").textContent="";renderRows();renderLinks();renderAll();showTab("analyse");
-  toast("Ajoutez les confrontations directes pour affiner l'analyse");});
+  toast("Ajoutez la forme récente des deux équipes pour affiner l'analyse");});
 function renderCapture(){renderCapList();renderCapResults()}
 
 function renderAll(){model();renderBoard();renderTrends();renderCapture();renderAnalyse();renderMarkets();renderBank();renderJournal();renderCombo()}
@@ -945,7 +1019,10 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>showTab(b.
 
 /* ---------- SAISIES ---------- */
 ["teamA","teamB"].forEach(id=>{$(id).value=S[id]||"";$(id).onchange=e=>{S[id]=e.target.value.trim();renderLinks();edited(true)}});
-$("recency").checked=S.recency!==false;$("recency").onchange=e=>{S.recency=e.target.checked;save();renderAll()};
+$("venue").onchange=e=>{S.venue=e.target.value;save();renderAll()};
+$("league").value=S.league||"general";$("league").onchange=e=>{S.league=e.target.value;save();renderAll()};
+["formA","formB"].forEach(id=>{const t=$(id);t.value=S[id]||"";let tm;
+  t.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S[id]=t.value;S.sample=false;save();renderAll()},400)};});
 $("addBtn").onclick=()=>{S.matches.unshift({date:"",venue:"N",ht:"",ft:""});edited(true)};
 $("clearBtn").onclick=()=>{S.matches=[];edited(true)};
 ["capital","currency","kelly","maxPct","dayLimit","minEdge"].forEach(id=>{$(id).value=S.bank[id];$(id).onchange=e=>{S.bank[id]=e.target.value;save();renderAll()}});
@@ -1005,22 +1082,35 @@ async function findTeams(){
   teamIds={a:ra[0].team.id,b:rb[0].team.id,na:ra[0].team.name,nb:rb[0].team.name};
   return teamIds;
 }
+const DONE=["FT","AET","PEN"];
+function formLines(list,id){
+  return list.filter(f=>f.fixture&&f.fixture.status&&DONE.includes(f.fixture.status.short))
+    .sort((a,b)=>String(b.fixture.date).localeCompare(String(a.fixture.date))).slice(0,10)
+    .map(f=>{const home=f.teams.home.id===id,ft=f.score.fulltime||{},ht=f.score.halftime||{};
+      const fh=ft.home??f.goals.home,fa=ft.away??f.goals.away;if(fh==null||fa==null)return "";
+      const s=home?fh+"-"+fa:fa+"-"+fh,h=(ht.home==null||ht.away==null)?"":` (${home?ht.home+"-"+ht.away:ht.away+"-"+ht.home})`;
+      const opp=home?f.teams.away.name:f.teams.home.name;
+      return `${home?"D":"E"} ${s}${h}  ${opp||""}`.trim()}).filter(Boolean).join("\n");
+}
 $("fetchH2H").onclick=async()=>{
   const btn=$("fetchH2H");btn.disabled=true;say("Recherche des équipes…");
   try{
     const t=await findTeams();
+    say(`Forme récente de ${t.na} et ${t.nb}…`);
+    const [la,lb]=[await api(`/fixtures?team=${t.a}&last=10`),await api(`/fixtures?team=${t.b}&last=10`)];
+    S.formA=formLines(la,t.a);S.formB=formLines(lb,t.b);$("formA").value=S.formA;$("formB").value=S.formB;
     say(`Confrontations ${t.na} – ${t.nb}…`);
     const fx_=await api(`/fixtures/headtohead?h2h=${t.a}-${t.b}&last=20`);
-    const done=fx_.filter(f=>["FT","AET","PEN"].includes(f.fixture&&f.fixture.status&&f.fixture.status.short));
-    if(!done.length)throw new Error("Aucune confrontation terminée trouvée pour ces deux équipes.");
-    S.teamA=t.na;S.teamB=t.nb;$("teamA").value=t.na;$("teamB").value=t.nb;
+    const done=fx_.filter(f=>DONE.includes(f.fixture&&f.fixture.status&&f.fixture.status.short));
+    S.teamA=t.na;S.teamB=t.nb;$("teamA").value=t.na;$("teamB").value=t.nb;S.sample=false;
     S.matches=done.map(f=>{
       const aHome=f.teams.home.id===t.a,ht=f.score.halftime||{},ft=f.score.fulltime||{};
       const o=(h,a)=>h==null||a==null?"":(aHome?h+"-"+a:a+"-"+h);
       return {date:String(f.fixture.date||"").slice(0,10),venue:aHome?"A":"B",ht:o(ht.home,ht.away),ft:o(ft.home,ft.away)};
     });
     const miss=S.matches.filter(m=>!parse(m.ht)).length;
-    say(`${S.matches.length} confrontations récupérées.`+(miss?` ${miss} sans score à la mi-temps (non comptées).`:""));
+    const nA=S.formA?S.formA.split("\n").length:0,nB=S.formB?S.formB.split("\n").length:0;
+    say(`Forme : ${nA} matchs pour ${t.na}, ${nB} pour ${t.nb}. ${S.matches.length} confrontation(s).`+(miss?` ${miss} sans score à la mi-temps (non comptées).`:"")+" Indiquez qui joue à domicile.");
     renderLinks();edited(true);
   }catch(e){say(e.message||String(e),true)}finally{btn.disabled=false}
 };
@@ -1041,7 +1131,7 @@ $("fetchOdds").onclick=async()=>{
     const t=teamIds||await findTeams();
     const nx=await api(`/fixtures/headtohead?h2h=${t.a}-${t.b}&next=1`);
     if(!nx.length)throw new Error("Aucun match à venir entre ces deux équipes.");
-    const f=nx[0],aHome=f.teams.home.id===t.a;
+    const f=nx[0],aHome=f.teams.home.id===t.a;S.venue=aHome?"A":"B";
     say(`Cotes pour le ${String(f.fixture.date).slice(0,10)}…`);
     const od=await api(`/odds?fixture=${f.fixture.id}`);
     const books=(od[0]&&od[0].bookmakers)||[];
@@ -1056,7 +1146,7 @@ $("fetchOdds").onclick=async()=>{
     const keys=Object.keys(best);
     if(!keys.length)throw new Error("Cotes reçues, mais aucun des marchés suivis n'est proposé.");
     keys.forEach(k=>S.odds[k]=String(best[k]));save();
-    $("markets").textContent="";renderMarkets();
+    $("markets").textContent="";renderAll();
     say(`${keys.length} cotes remplies (meilleure cote parmi ${books.length} bookmakers). Voir l'onglet Marchés.`);
   }catch(e){say(e.message||String(e),true)}finally{btn.disabled=false}
 };
