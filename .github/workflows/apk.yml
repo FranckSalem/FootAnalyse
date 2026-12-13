@@ -41,3 +41,14 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Foot Analyse 1.${{ github.run_number }}" \
             --notes "Ouvrez ce lien sur votre téléphone, téléchargez FootAnalyse.apk puis touchez le fichier pour l'installer."
+
+      # Copie de l'APK sur la branche « apk » (récupération directe depuis Claude)
+      - name: Copier l'APK sur la branche apk
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/out && cp FootAnalyse.apk /tmp/out/
+          cd /tmp/out
+          git init -q && git checkout -q -b apk
+          git add FootAnalyse.apk
+          git -c user.name=github-actions -c user.email=actions@github.com commit -q -m "APK ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk

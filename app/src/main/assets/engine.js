@@ -232,6 +232,11 @@
     var level = Math.pow(Math.sqrt(sA * sB), P.tau), q = Math.pow(sA / sB, P.gamma / 2);
     lA = clamp(mu * vA * level * q, 0.08, 5); lB = clamp(mu * vB * level / q, 0.08, 5);
 
+    // ajustements de contexte (absences, motivation, fatigue) saisis par l'utilisateur
+    var adj = input.adjust || {}, aA = adj.A || {}, aB = adj.B || {};
+    var mul = function (x) { return isNum(x) && x > 0 ? x : 1; };
+    lA = clamp(lA * mul(aA.att) * mul(aB.def), 0.08, 5); lB = clamp(lB * mul(aB.att) * mul(aA.def), 0.08, 5);
+
     var shA = clamp(sa.sF + sb.sC - L.h1, 0.25, 0.65), shB = clamp(sb.sF + sa.sC - L.h1, 0.25, 0.65);
     var lamModel = { A: lA, B: lB, A1: lA * shA, B1: lB * shB, A2: lA * (1 - shA), B2: lB * (1 - shB) };
     var model = marketsFrom(lamModel, P);
@@ -260,6 +265,26 @@
     };
   }
 
+  /* ---------- En direct : probabilités à partir de la minute et du score actuel ---------- */
+  function live(lam, minute, score) {
+    var m = clamp(+minute || 0, 0, 90), a0 = +score[0] || 0, b0 = +score[1] || 0;
+    var rA = m < 45 ? lam.A1 * (45 - m) / 45 + lam.A2 : lam.A2 * (90 - m) / 45;
+    var rB = m < 45 ? lam.B1 * (45 - m) / 45 + lam.B2 : lam.B2 * (90 - m) / 45;
+    rA = Math.max(rA, 1e-6); rB = Math.max(rB, 1e-6);
+    var n = 10, pa = poisVec(rA, n), pb = poisVec(rB, n);
+    var r = { "1": 0, "N": 0, "2": 0, o15: 0, o25: 0, o35: 0, btts: 0 }, grid = [];
+    for (var i = 0; i <= n; i++) for (var j = 0; j <= n; j++) {
+      var p = pa[i] * pb[j], A = a0 + i, B = b0 + j;
+      if (A > B) r["1"] += p; else if (A < B) r["2"] += p; else r.N += p;
+      if (A + B > 1) r.o15 += p; if (A + B > 2) r.o25 += p; if (A + B > 3) r.o35 += p;
+      if (A > 0 && B > 0) r.btts += p;
+      if (i <= 4 && j <= 4) grid.push({ i: A, j: B, p: p });
+    }
+    var tot = rA + rB, anyGoal = 1 - Math.exp(-tot);
+    r.goal = anyGoal; r.nextA = anyGoal * rA / tot; r.nextB = anyGoal * rB / tot; r.none = 1 - anyGoal;
+    return { probs: r, remA: rA, remB: rB, grid: grid.sort(function (x, y) { return y.p - x.p; }) };
+  }
+
   /* ---------- Lecture des lignes de forme : « D 2-1 (1-0) », « E 0-2 (0-1) », « N 1-1 » ---------- */
   function parseFormLine(s) {
     var t = String(s || "").trim(); if (!t) return null;
@@ -277,7 +302,7 @@
 
   var api = {
     PARAMS: PARAMS, LEAGUES: LEAGUES, MARKET_KEYS: MARKET_KEYS,
-    predict: predict, marketsFrom: marketsFrom, dcMatrix: dcMatrix, devig: devig, marketInfo: marketInfo,
+    predict: predict, live: live, marketsFrom: marketsFrom, dcMatrix: dcMatrix, devig: devig, marketInfo: marketInfo,
     teamStats: teamStats, parseForm: parseForm, parseFormLine: parseFormLine
   };
   if (typeof module === "object" && module.exports) module.exports = api;

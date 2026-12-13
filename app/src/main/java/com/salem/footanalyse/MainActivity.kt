@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#16261D"))
+        web.setBackgroundColor(Color.parseColor("#0B1522"))
         setContentView(web)
 
         // Évite que le contenu passe sous la barre d'état, la barre de navigation ou le clavier.
@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
         web.addJavascriptInterface(NetBridge(), "AndroidNet")
         web.addJavascriptInterface(OcrBridge(), "AndroidOcr")
+        web.addJavascriptInterface(ShareBridge(), "AndroidShare")
 
         web.webViewClient = object : WebViewClient() {
             // Les liens externes (Flashscore, SofaScore, Google) s'ouvrent dans le navigateur.
@@ -147,6 +148,23 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Exception) {
                     deliverOcr(JSONObject().put("error", "Impossible d'ouvrir la galerie."))
                 }
+            }
+        }
+    }
+
+    /** Partage d'un texte (sauvegarde des données) vers WhatsApp, Drive, e-mail… */
+    inner class ShareBridge {
+        @JavascriptInterface
+        fun text(title: String, body: String) {
+            runOnUiThread {
+                try {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, title)
+                        putExtra(Intent.EXTRA_TEXT, body)
+                    }
+                    startActivity(Intent.createChooser(send, title))
+                } catch (e: Exception) { }
             }
         }
     }

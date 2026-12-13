@@ -1,56 +1,76 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
-<title>Analyse Confrontations Foot</title>
+<title>Foot Analyse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout : appli mobile — tableau d'affichage en haut, un écran par onglet, barre d'onglets fixée en bas */
 :root{
-  --bg:#eef2ee; --surface:#ffffff; --ink:#14201a; --muted:#5b6b62; --line:#d5ded8;
-  --turf:#1f7a4a; --turf-ink:#ffffff; --board:#16261d; --board-ink:#f3f7f4; --amber:#c98a12;
-  --good:#1f7a4a; --warn:#b26b00; --bad:#b3362c; --chip:#e3ece6;
+  --bg:#f1f4f8; --surface:#ffffff; --surface2:#f6f8fb; --ink:#0d1726; --muted:#5a6779; --line:#e1e7ef;
+  --turf:#0c8a5b; --turf-ink:#ffffff; --board:#0b1522; --board2:#15304a; --board-ink:#eef3f9; --amber:#d99a17;
+  --good:#0f8457; --warn:#b4730f; --bad:#c0392b; --chip:#eaf0f5;
+  --shadow:0 1px 2px rgba(13,23,38,.05),0 8px 24px rgba(13,23,38,.06);
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1612; --surface:#15211b; --ink:#e6eee9; --muted:#97a89e; --line:#27362e;
-  --turf:#39a96b; --turf-ink:#06110b; --board:#0a120e; --board-ink:#eaf2ed; --amber:#e3a83a;
-  --good:#4cc283; --warn:#e3a83a; --bad:#ef7a6e; --chip:#1e2d25; color-scheme:dark}}
+  --bg:#070d15; --surface:#0f1824; --surface2:#142031; --ink:#e8eef6; --muted:#8e9bad; --line:#1f2c3e;
+  --turf:#2fc48b; --turf-ink:#03140c; --board:#0a1420; --board2:#123150; --board-ink:#eef3f9; --amber:#f0b84a;
+  --good:#34c98e; --warn:#e8b04a; --bad:#f07a6a; --chip:#172437;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e1612; --surface:#15211b; --ink:#e6eee9; --muted:#97a89e; --line:#27362e;
-  --turf:#39a96b; --turf-ink:#06110b; --board:#0a120e; --board-ink:#eaf2ed; --amber:#e3a83a;
-  --good:#4cc283; --warn:#e3a83a; --bad:#ef7a6e; --chip:#1e2d25; color-scheme:dark}
+  --bg:#070d15; --surface:#0f1824; --surface2:#142031; --ink:#e8eef6; --muted:#8e9bad; --line:#1f2c3e;
+  --turf:#2fc48b; --turf-ink:#03140c; --board:#0a1420; --board2:#123150; --board-ink:#eef3f9; --amber:#f0b84a;
+  --good:#34c98e; --warn:#e8b04a; --bad:#f07a6a; --chip:#172437;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
 .wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .wrap>.wrap{width:100%;min-width:0}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:.01em}
-h2{font-size:1.4rem;font-weight:700;text-transform:uppercase}
-h3{font-size:1.1rem;font-weight:700;text-transform:uppercase;color:var(--muted)}
+h2{font-size:1.22rem;font-weight:700;text-transform:uppercase;letter-spacing:.035em}
+h3{font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 p{margin:0}
 .label{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .note{font-size:.86rem;color:var(--muted)}
-.board{background:var(--board);color:var(--board-ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.board{position:relative;overflow:hidden;color:var(--board-ink);border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;
+  background:radial-gradient(120% 80% at 50% 120%,rgba(47,196,139,.18),transparent 60%),linear-gradient(160deg,var(--board2),var(--board) 70%);box-shadow:var(--shadow)}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background:linear-gradient(90deg,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px)),
+  radial-gradient(circle at 50% 50%,transparent 46px,#fff 47px,#fff 48px,transparent 49px)}
+.board>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem}
+.brand svg{width:22px;height:22px;flex:0 0 auto}
+.brand small{font-family:var(--f-body);font-weight:600;letter-spacing:.02em;text-transform:none;font-size:.78rem;opacity:.7}
+.bx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bx div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;min-width:0}
+.bx span{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx b{font-family:var(--f-display);font-size:1.6rem;font-weight:800;line-height:1.05}
+.bx div.top{background:rgba(47,196,139,.2);border-color:rgba(47,196,139,.45)}
+.bx i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.bx i>em{display:block;height:100%;background:#2fc48b}
 .board .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.board h1{font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--amber)}
+
 .teams{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
 .teams input{width:100%;min-width:0;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.25);border-radius:0;
-  color:var(--board-ink);font-family:var(--f-display);font-size:1.6rem;font-weight:800;text-transform:uppercase;padding:2px 0}
+  color:var(--board-ink);font-family:var(--f-display);font-size:1.7rem;font-weight:800;text-transform:uppercase;padding:2px 0;letter-spacing:.01em}
 .teams input#teamB{text-align:right}
 .teams input:focus{outline:none;border-bottom-color:var(--amber)}
-.teams .vs{font-family:var(--f-num);color:var(--amber);font-weight:700}
-.board .meta{font-size:.85rem;opacity:.85}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.teams .vs{font-family:var(--f-num);font-size:.78rem;color:var(--board);background:var(--amber);border-radius:6px;padding:2px 6px;font-weight:700}
+.board .meta{font-size:.8rem;opacity:.75}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .spread{justify-content:space-between}
-button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;cursor:pointer}
-button.primary{background:var(--turf);color:var(--turf-ink);border-color:var(--turf)}
-button.small{padding:4px 9px;font-size:.84rem}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer;transition:background .15s,border-color .15s}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--turf);color:var(--turf-ink);border-color:var(--turf);box-shadow:0 4px 14px rgba(12,138,91,.25)}
+button.small{padding:4px 10px;font-size:.84rem;min-height:32px;border-radius:8px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;min-height:40px}
+.teams input{min-height:0}
 textarea{width:100%;min-height:100px;resize:vertical;font-size:.9rem}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -64,9 +84,10 @@ td input.dt{width:122px}
 .derived{font-family:var(--f-num);font-size:.85rem;color:var(--muted)}
 button.x{padding:4px 9px;color:var(--bad)}
 .verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.v{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.v{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .big{font-family:var(--f-display);font-size:2.5rem;font-weight:800;line-height:1}
 .bar{height:8px;border-radius:5px;background:var(--chip);overflow:hidden}
+.bar>i{border-radius:5px}
 .bar>i{display:block;height:100%;background:var(--turf)}
 .sub{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:.85rem;color:var(--muted)}
 .sub b{font-family:var(--f-num);color:var(--ink);font-weight:600;text-align:right}
@@ -90,7 +111,7 @@ button.x{padding:4px 9px;color:var(--bad)}
 .score b{display:block;font-family:var(--f-display);font-size:1.5rem}
 .score span{font-family:var(--f-num);font-size:.82rem;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kpi{background:var(--chip);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi b{font-family:var(--f-num);font-size:1.25rem}
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .alert{border-radius:10px;padding:10px 12px;font-weight:600;border:1px solid var(--bad);color:var(--bad)}
@@ -109,12 +130,13 @@ button.x{padding:4px 9px;color:var(--bad)}
 .status{font-size:.88rem}
 .status.err{color:var(--bad)}
 details summary{cursor:pointer;font-weight:600}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(13,23,38,.06);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
   display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
 nav.tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.74rem;color:var(--muted);border-radius:8px}
 nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
-nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
+nav.tabs button{min-height:0}
+nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip);font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--board);color:var(--board-ink);padding:8px 14px;border-radius:99px;font-size:.88rem;z-index:30}
 /* tendances */
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -155,7 +177,7 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 .mrow input{width:100%}
 .mrow .od input{text-align:center;font-family:var(--f-num)}
 .mrow .od label{display:flex;flex-direction:column;gap:2px;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:0}
-.mcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.mcard{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .mcard .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .mcard .teams2{font-family:var(--f-display);font-weight:700;font-size:1.2rem;text-transform:uppercase;line-height:1.15;min-width:0;overflow-wrap:anywhere}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--chip);border-radius:9px;padding:8px 10px}
@@ -186,6 +208,17 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 12px;font-size:.85rem;align-items:baseline}
 .cmp .h{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .cmp b{font-family:var(--f-num);font-weight:600;text-align:right}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.ctx fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--surface2)}
+.ctx legend{font-weight:700;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.livein{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.livein input{text-align:center;font-family:var(--f-num);font-size:1.1rem}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.lgrid div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.lgrid span{display:block;font-size:.72rem;color:var(--muted);line-height:1.2}
+.lgrid b{font-family:var(--f-display);font-size:1.45rem;font-weight:800}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--warn);border-radius:12px}
+.clv{width:84px;text-align:center;font-family:var(--f-num);min-height:32px;padding:4px 6px}
 .ocrbox{font-family:var(--f-num);font-size:.78rem;white-space:pre-wrap;max-height:200px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 @media (max-width:460px){.teams input{font-size:1.25rem}.big{font-size:2.1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -194,7 +227,7 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 <div class="wrap">
   <header class="board">
     <div class="top">
-      <h1>Analyse des confrontations</h1>
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2l4 2.9-1.5 4.7h-5L8 10.1z" fill="currentColor"/><path d="M12 7.2V2.5M16 10.1l4.4-1.4M14.5 14.8l2.8 3.9M9.5 14.8l-2.8 3.9M8 10.1L3.6 8.7" stroke="currentColor" stroke-width="1.4"/></svg><span>Foot Analyse</span> <small>moteur v2</small></div>
       <span class="pill" id="sampleTag">Données d'exemple</span>
     </div>
     <div class="teams">
@@ -202,6 +235,7 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
       <span class="vs">VS</span>
       <input id="teamB" aria-label="Équipe B">
     </div>
+    <div class="bx" id="boardX"></div>
     <div class="meta" id="boardMeta">—</div>
   </header>
 
@@ -262,6 +296,58 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
 
   <!-- ONGLET ANALYSE -->
   <div id="tab-analyse" class="wrap" style="gap:16px">
+        <section class="panel" aria-labelledby="h-pred">
+      <div class="row spread"><h2 id="h-pred">Prévision du match</h2><span class="pill" id="predConf"></span></div>
+      <div class="x12" id="predX12"></div>
+      <div class="sub" id="predDetail"></div>
+      <div id="predMarket"></div>
+      <p class="note" id="predNote"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-live">
+      <h2 id="h-live">En direct</h2>
+      <p class="note">Pendant le match ou à la mi-temps, entrez la minute et le score : l'application recalcule ce qui peut encore arriver avec les buts attendus restants.</p>
+      <div class="livein">
+        <div class="field"><label class="label" for="liveMin">Minute</label><input id="liveMin" inputmode="numeric" placeholder="45"></div>
+        <div class="field"><label class="label" for="liveA" id="liveALabel">Buts A</label><input id="liveA" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label class="label" for="liveB" id="liveBLabel">Buts B</label><input id="liveB" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div id="liveOut"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-match">
+      <h2 id="h-match">Le match</h2>
+      <div class="fields">
+        <div class="field"><label class="label" for="venue">Qui joue à domicile ?</label>
+          <select id="venue"><option value="A"></option><option value="B"></option><option value="N">Terrain neutre</option></select></div>
+        <div class="field"><label class="label" for="league">Championnat</label>
+          <select id="league"><option value="general">Moyenne du football (2,7 buts)</option><option value="low">Peu de buts (2,2 buts)</option><option value="high">Beaucoup de buts (3,2 buts)</option></select></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-form">
+      <h2 id="h-form">Forme récente</h2>
+      <p class="note">C'est la donnée la plus importante. Entrez les 6 à 10 derniers matchs de chaque équipe, tous adversaires confondus, du plus récent au plus ancien. Une ligne par match : <b>D</b> (à domicile) ou <b>E</b> (à l'extérieur), le score de l'équipe d'abord, puis la mi-temps entre parenthèses. Exemple : <span class="num">D 2-1 (1-0)</span></p>
+      <div class="formgrid">
+        <div class="field"><label class="label" for="formA" id="formALabel">Équipe A</label>
+          <textarea id="formA" class="formta" spellcheck="false" placeholder="D 2-1 (1-0)&#10;E 0-0 (0-0)&#10;D 3-1 (2-0)"></textarea>
+          <div class="row"><button class="small" data-ocr="formA">Lire une capture</button><button class="small" data-conv="formA">Convertir un texte collé</button></div>
+          <div class="formsum" id="formASum"></div></div>
+        <div class="field"><label class="label" for="formB" id="formBLabel">Équipe B</label>
+          <textarea id="formB" class="formta" spellcheck="false" placeholder="E 1-2 (0-1)&#10;D 1-1 (1-0)&#10;E 0-1 (0-0)"></textarea>
+          <div class="row"><button class="small" data-ocr="formB">Lire une capture</button><button class="small" data-conv="formB">Convertir un texte collé</button></div>
+          <div class="formsum" id="formBSum"></div></div>
+      </div>
+      <p class="note">« Lire une capture » : faites une capture de la page « Résultats » de l'équipe (Flashscore, SofaScore…), l'application la lit et remplit la liste. « Convertir » remet en forme un texte copié depuis un site. Vérifiez toujours le résultat.</p>
+      <span class="status" id="formStatus"></span>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctx">
+      <div class="row spread"><h2 id="h-ctx">Contexte du match</h2><button class="small" id="ctxReset">Remettre à zéro</button></div>
+      <p class="note">Ce que les chiffres ne voient pas. Ces corrections sont des estimations prudentes (quelques pourcents sur les buts attendus) ; si vous avez entré les cotes, elles tiennent souvent déjà compte des absences connues.</p>
+      <div class="ctx" id="ctxBox"></div>
+    </section>
+
     <section class="panel" aria-labelledby="h-net">
       <h2 id="h-net">Connexion internet</h2>
       <p class="note" id="netIntro">Avec une clé gratuite API-Football (api-football.com, 100 requêtes par jour), l'application récupère seule la forme récente des deux équipes, leurs confrontations avec les scores à la mi-temps et les meilleures cotes du prochain match.</p>
@@ -282,37 +368,6 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
           <div class="row"><button id="importBtn">Lire le texte</button><span class="status" id="importStatus"></span></div>
         </div>
       </details>
-    </section>
-
-    <section class="panel" aria-labelledby="h-match">
-      <h2 id="h-match">Le match</h2>
-      <div class="fields">
-        <div class="field"><label class="label" for="venue">Qui joue à domicile ?</label>
-          <select id="venue"><option value="A"></option><option value="B"></option><option value="N">Terrain neutre</option></select></div>
-        <div class="field"><label class="label" for="league">Championnat</label>
-          <select id="league"><option value="general">Moyenne du football (2,7 buts)</option><option value="low">Peu de buts (2,2 buts)</option><option value="high">Beaucoup de buts (3,2 buts)</option></select></div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="h-form">
-      <h2 id="h-form">Forme récente</h2>
-      <p class="note">C'est la donnée la plus importante. Entrez les 6 à 10 derniers matchs de chaque équipe, tous adversaires confondus, du plus récent au plus ancien. Une ligne par match : <b>D</b> (à domicile) ou <b>E</b> (à l'extérieur), le score de l'équipe d'abord, puis la mi-temps entre parenthèses. Exemple : <span class="num">D 2-1 (1-0)</span></p>
-      <div class="formgrid">
-        <div class="field"><label class="label" for="formA" id="formALabel">Équipe A</label>
-          <textarea id="formA" class="formta" spellcheck="false" placeholder="D 2-1 (1-0)&#10;E 0-0 (0-0)&#10;D 3-1 (2-0)"></textarea>
-          <div class="formsum" id="formASum"></div></div>
-        <div class="field"><label class="label" for="formB" id="formBLabel">Équipe B</label>
-          <textarea id="formB" class="formta" spellcheck="false" placeholder="E 1-2 (0-1)&#10;D 1-1 (1-0)&#10;E 0-1 (0-0)"></textarea>
-          <div class="formsum" id="formBSum"></div></div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="h-pred">
-      <div class="row spread"><h2 id="h-pred">Prévision du match</h2><span class="pill" id="predConf"></span></div>
-      <div class="x12" id="predX12"></div>
-      <div class="sub" id="predDetail"></div>
-      <div id="predMarket"></div>
-      <p class="note" id="predNote"></p>
     </section>
 
     <section class="panel" aria-labelledby="h-h2h">
@@ -373,6 +428,19 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
       <div class="kpis" id="bankKpis"></div>
       <div id="limitBanner2"></div>
     </section>
+    <section class="panel" aria-labelledby="h-save">
+      <h2 id="h-save">Sauvegarde</h2>
+      <p class="note">Vos données restent sur ce téléphone. Envoyez une sauvegarde (WhatsApp, Drive, e-mail) pour les retrouver sur un autre téléphone ou après une réinstallation.</p>
+      <div class="row"><button class="primary" id="bkShare">Envoyer une sauvegarde</button><button id="bkCopy">Copier la sauvegarde</button></div>
+      <details><summary>Restaurer une sauvegarde</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+          <textarea id="bkText" spellcheck="false" placeholder="Collez ici le texte de la sauvegarde"></textarea>
+          <div class="row"><button id="bkRestore">Restaurer</button></div>
+          <div id="bkConfirm"></div>
+        </div>
+      </details>
+      <span class="status" id="bkStatus"></span>
+    </section>
     <section class="panel">
       <h2>Règles pour durer</h2>
       <ul class="note" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
@@ -392,6 +460,7 @@ nav.tabs button[aria-selected="true"]{color:var(--turf);background:var(--chip)}
       <div class="kpis" id="journalKpis"></div>
       <svg class="chart" id="chart" viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Évolution du profit"></svg>
       <p class="note" id="chartNote"></p>
+      <p class="note" id="clvNote"></p>
     </section>
     <section class="panel">
       <h2>Ajouter un pari</h2>
@@ -503,6 +572,30 @@ const MARKETS=[
  {k:"eq",g:"Mi-temps la plus prolifique",l:()=>"Égalité",e:x=>x.a1+x.b1===x.a2+x.b2,m:M=>M.eq}];
 
 let R={};
+/* Contexte : absences, motivation, fatigue -> multiplicateurs prudents des buts attendus */
+const CTX=[
+ {k:"abs",l:"Absences",o:[["Aucune absence importante",1,1],["Un titulaire clé absent",.93,1.05],["Plusieurs titulaires absents",.86,1.1],["Gardien titulaire absent",1,1.08]]},
+ {k:"mot",l:"Motivation",o:[["Normale",1,1],["Forte (titre, maintien, derby)",1.04,.98],["Faible (plus rien à jouer)",.95,1.05]]},
+ {k:"fat",l:"Fatigue",o:[["Normale",1,1],["3 matchs en 8 jours ou long voyage",.97,1.03]]}];
+function ctxOf(t){S.ctx=S.ctx||{};S.ctx[t]=S.ctx[t]||{abs:0,mot:0,fat:0};return S.ctx[t]}
+function ctxAdjust(){const out={};["A","B"].forEach(t=>{const c=ctxOf(t);let att=1,def=1;CTX.forEach(g=>{const o=g.o[c[g.k]||0]||g.o[0];att*=o[1];def*=o[2]});out[t]={att,def}});return out}
+function renderCtx(){
+  const box=$("ctxBox");if(!box)return;
+  box.innerHTML=["A","B"].map(t=>`<fieldset><legend>${esc(t==="A"?A():B())}</legend>${CTX.map(g=>`<div class="field"><label class="label" for="cx${t}${g.k}">${g.l}</label>
+    <select id="cx${t}${g.k}" data-t="${t}" data-k="${g.k}">${g.o.map((o,i)=>`<option value="${i}"${(ctxOf(t)[g.k]||0)===i?" selected":""}>${esc(o[0])}</option>`).join("")}</select></div>`).join("")}</fieldset>`).join("");
+}
+function renderLive(){
+  $("liveALabel").textContent="Buts "+A();$("liveBLabel").textContent="Buts "+B();
+  const L=S.live||{},m=num(L.min),a=num(L.a),b=num(L.b),out=$("liveOut");
+  if(!(m>=0&&m<=90)){out.innerHTML=`<p class="note">Entrez une minute entre 0 et 90 (45 = mi-temps).</p>`;return}
+  const r=FE.live(R.res.lambda,m,[a>=0?a:0,b>=0?b:0]),P=r.probs,sa=a>=0?a:0,sb=b>=0?b:0,tot=sa+sb;
+  const cell=(l,p)=>`<div><span>${l}</span><b class="num">${pct(p)}</b></div>`;
+  const ov=[[1,"o15"],[2,"o25"],[3,"o35"]].filter(([t])=>tot<=t).map(([t,k])=>cell(`Plus de ${t},5 buts`,P[k])).join("");
+  out.innerHTML=`<div class="lgrid">${cell("Victoire "+esc(A()),P["1"])}${cell("Match nul",P.N)}${cell("Victoire "+esc(B()),P["2"])}
+    ${cell("Encore au moins 1 but",P.goal)}${cell("Prochain but : "+esc(A()),P.nextA)}${cell("Prochain but : "+esc(B()),P.nextB)}
+    ${ov}${!(sa>0&&sb>0)?cell("Les deux marquent",P.btts):""}</div>
+    <p class="note" style="margin-top:8px">Buts attendus restants : ${fx(r.remA)} – ${fx(r.remB)} · scores finaux les plus probables : ${r.grid.slice(0,3).map(g=>`${g.i}-${g.j} (${pct(g.p)})`).join(", ")}. Un carton rouge ou une blessure change tout : tenez-en compte.</p>`;
+}
 /* Moteur v2 (engine.js) : forme récente + confrontations + mi-temps + cotes sans marge */
 function oddsForEngine(){const o={};["1","N","2","o25","u25"].forEach(k=>{const v=num(S.odds[k]);if(v>1)o[k]=v});return o}
 function model(){
@@ -513,7 +606,7 @@ function model(){
   const n=valid.length,W=n;
   const sum=f=>valid.reduce((s,x)=>s+x.w*f(x),0);
   const fa=FE.parseForm(S.formA),fb=FE.parseForm(S.formB);
-  const res=FE.predict({venue:S.venue||"A",league:S.league||"general",formA:fa,formB:fb,
+  const res=FE.predict({venue:S.venue||"A",league:S.league||"general",formA:fa,formB:fb,adjust:ctxAdjust(),
     h2h:valid.map(x=>({venue:x.venue,ft:[x.A,x.B],ht:[x.a1,x.b1]})),odds:oddsForEngine()});
   const emp={};MARKETS.forEach(mk=>{emp[mk.k]=W?sum(x=>mk.e(x)?1:0)/W:NaN});
   const L=res.lambda;
@@ -545,8 +638,9 @@ function stakeFor(p,o){
 function renderBoard(){
   $("sampleTag").hidden=!S.sample;
   const n=R.n;
-  const nf=R.fa.length+R.fb.length;
-  $("boardMeta").textContent=(n||nf)?`${R.fa.length} + ${R.fb.length} matchs de forme · ${n} confrontation${n>1?"s":""} · ${A()} ${pct(R.est["1"])} · nul ${pct(R.est.N)} · ${B()} ${pct(R.est["2"])}`:"Ajoutez la forme récente des deux équipes dans l'onglet Analyse.";
+  const nf=R.fa.length+R.fb.length,P=R.est,mx=Math.max(P["1"],P.N,P["2"]);
+  $("boardX").innerHTML=[["1",A()],["N","Nul"],["2",B()]].map(([k,l])=>`<div class="${P[k]===mx?"top":""}"><span>${esc(l)}</span><b class="num">${pct(P[k])}</b><i><em style="width:${Math.round(P[k]*100)}%"></em></i></div>`).join("");
+  $("boardMeta").textContent=(n||nf)?`Forme : ${R.fa.length} + ${R.fb.length} matchs · ${n} confrontation${n>1?"s":""} · buts attendus ${fx(R.LA,1)} – ${fx(R.LB,1)}${R.mkt?" · cotes incluses":""}`:"Ajoutez la forme récente des deux équipes dans l'onglet Analyse.";
 }
 function renderRows(){
   const tb=$("rows");tb.textContent="";
@@ -680,11 +774,15 @@ function renderJournal(){
   const won=set.filter(b=>b.status==="won").length,staked=set.reduce((s,b)=>s+(num(b.stake)||0),0);
   const roi=staked?bs.profit/staked:NaN;
   const avgOdds=set.length?set.reduce((s,b)=>s+num(b.odds),0)/set.length:NaN;
+  const withC=S.bets.filter(b=>num(b.close)>1&&num(b.odds)>1),clvN=withC.length;
+  const clv=clvN?withC.reduce((s,b)=>s+num(b.odds)/num(b.close)-1,0)/clvN:NaN;
   $("journalKpis").innerHTML=`<div class="kpi"><span class="label">Paris terminés</span><b>${set.length}</b></div>
     <div class="kpi"><span class="label">Réussite</span><b>${set.length?pct(won/set.length):"—"}</b></div>
     <div class="kpi"><span class="label">Profit</span><b class="${bs.profit>=0?"pos":"neg"}">${bs.profit>=0?"+":""}${money(bs.profit)}</b></div>
-    <div class="kpi"><span class="label">ROI</span><b class="${roi>=0?"pos":"neg"}">${isFinite(roi)?(roi>=0?"+":"")+(roi*100).toFixed(1)+" %":"—"}</b></div>
-    <div class="kpi"><span class="label">Cote moyenne</span><b>${fx(avgOdds)}</b></div>`;
+    <div class="kpi"><span class="label">ROI</span><b class="${isFinite(roi)?(roi>=0?"pos":"neg"):""}">${isFinite(roi)?(roi>=0?"+":"")+(roi*100).toFixed(1)+" %":"—"}</b></div>
+    <div class="kpi"><span class="label">Cote moyenne</span><b>${fx(avgOdds)}</b></div>
+    <div class="kpi"><span class="label">CLV moyen (${clvN} paris)</span><b class="${isFinite(clv)?(clv>=0?"pos":"neg"):""}">${isFinite(clv)?(clv>=0?"+":"")+(clv*100).toFixed(1)+" %":"—"}</b></div>`;
+  $("clvNote").textContent=clvN?(clv>0?"Vous prenez en moyenne de meilleures cotes que la cote de clôture : c'est le meilleur signe d'une méthode gagnante sur la durée.":"Vos cotes sont en moyenne moins bonnes que la cote de clôture : pariez plus tôt ou soyez plus sélectif."):"CLV : notez la cote juste avant le coup d'envoi (« clôture ») sur chaque pari. Si vos cotes battent souvent la clôture, votre méthode est bonne, même avant que les gains le montrent.";
   // courbe
   const pts=[0];S.bets.slice().reverse().forEach(b=>{if(b.status==="won"||b.status==="lost")pts.push(pts[pts.length-1]+profitOf(b))});
   const svg=$("chart");
@@ -703,9 +801,10 @@ function renderJournal(){
   list.innerHTML=S.bets.map((b,i)=>`<div class="bet"><div><div><b>${esc(b.label)}</b></div>
     <div class="meta">${esc(b.date)}${b.match?" · "+esc(b.match):""} · cote <span class="num">${esc(b.odds)}</span> · mise <span class="num">${money(num(b.stake))}</span>${Number.isFinite(b.prob)?" · estimé "+pct(b.prob):""}</div></div>
     <div><span class="pill ${lab[b.status][1]}">${lab[b.status][0]}</span></div>
-    <div class="acts"><button class="small" data-s="won" data-i="${i}">Gagné</button><button class="small" data-s="lost" data-i="${i}">Perdu</button><button class="small" data-s="void" data-i="${i}">Remboursé</button><button class="small x" data-del="${i}">Supprimer</button></div></div>`).join("");
+    <div class="acts"><input class="clv" data-cl="${i}" inputmode="decimal" placeholder="clôture" aria-label="Cote de clôture" value="${esc(b.close||"")}">${num(b.close)>1&&num(b.odds)>1?`<span class="pill ${num(b.odds)>=num(b.close)?"good":"bad"}">CLV ${num(b.odds)>=num(b.close)?"+":""}${((num(b.odds)/num(b.close)-1)*100).toFixed(1)} %</span>`:""}<button class="small" data-s="won" data-i="${i}">Gagné</button><button class="small" data-s="lost" data-i="${i}">Perdu</button><button class="small" data-s="void" data-i="${i}">Remboursé</button><button class="small x" data-del="${i}">Supprimer</button></div></div>`).join("");
   list.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const x=S.bets[+b.dataset.i];x.status=x.status===b.dataset.s?"pending":b.dataset.s;save();renderAll()});
   list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.bets.splice(+b.dataset.del,1);save();renderAll()});
+  list.querySelectorAll("[data-cl]").forEach(inp=>inp.onchange=()=>{S.bets[+inp.dataset.cl].close=inp.value.trim();save();renderJournal()});
 }
 function renderCombo(){
   const L=$("comboList");
@@ -830,6 +929,54 @@ function verdict1x2(P,h,a){
 }
 function labelFor(mk,h,a){const L={"1":"Victoire "+h,"2":"Victoire "+a,"1N":h+" ou nul","12":h+" ou "+a,"N2":"Nul ou "+a};return L[mk.k]||mk.l()}
 
+/* --- Forme récente : lecture d'une page « Résultats » (capture ou texte collé) --- */
+const normN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function nameSim(a,b){a=normN(a);b=normN(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return .9;
+  const wb=new Set(b.split(" "));return a.split(" ").some(w=>w.length>=4&&wb.has(w))?.7:0}
+function cleanCell(t){return String(t||"").replace(/\b\d{1,2}[.\/]\d{1,2}(?:[.\/]\d{2,4})?\.?(?=\s|$)/g," ").replace(/\b\d{1,2}[:h]\d{2}\b/g," ")
+  .replace(/\b(FT|HT|AET|AP|TAB|Pen|Terminé|Termine|Fin|Final|Après prol\.?)\b/gi," ").replace(/(^|\s)[VNDWLGP](?=\s|$)/g," ").replace(/\s+/g," ").trim()}
+function resultsToForm(rows,team){
+  const games=[];let pend=null;
+  const reA=/^(.*?[a-zà-ÿ].*?)\s+(\d{1,2})\s*[-:–]\s*(\d{1,2})(?:\s*\(\s*(\d{1,2})\s*[-:–]\s*(\d{1,2})\s*\))?\s+(.*[a-zà-ÿ].*)$/i;
+  rows.forEach(row=>{
+    let cells=String(row).split(/\s*\|\s*|\t|\s{2,}/).map(cleanCell).filter(Boolean);
+    cells=cells.flatMap(c=>{const m=c.match(/^(.*[a-zà-ÿ].*?)\s+(\(?\d{1,2}\)?)$/i);return m?[m[1],m[2]]:[c]});
+    let joined=cells.join(" "),hp=null;const hm=joined.match(/\((\d{1,2})\s*[-:–]\s*(\d{1,2})\)/);
+    if(hm)joined=joined.replace(hm[0]," ").replace(/\s+/g," ").trim();
+    const a=joined.match(reA);
+    if(hm)hp=[+hm[1],+hm[2]];
+    if(a){games.push({h:a[1].trim(),a:a[6].trim(),ft:[+a[2],+a[3]],ht:a[4]!=null?[+a[4],+a[5]]:hp});pend=null;return}
+    const names=cells.filter(c=>/[a-zà-ÿ]{2}/i.test(c)),nums=[],paren=[];
+    cells.forEach(c=>{const t=c.replace(/\s/g,"");let m;if((m=t.match(/^\((\d{1,2})\)$/)))paren.push(+m[1]);else if((m=t.match(/^(\d{1,2})$/)))nums.push(+m[1]);
+      else if((m=t.match(/^(\d{1,2})\((\d{1,2})\)$/))){nums.push(+m[1]);paren.push(+m[2])}});
+    if(names.length>=2&&nums.length>=2){games.push({h:names[0],a:names[1],ft:[nums[0],nums[1]],ht:paren.length>=2?[paren[0],paren[1]]:null});pend=null}
+    else if(names.length===1&&nums.length===1){const x={n:names[0],g:nums[0],p:paren.length?paren[0]:null};
+      if(pend){games.push({h:pend.n,a:x.n,ft:[pend.g,x.g],ht:pend.p!=null&&x.p!=null?[pend.p,x.p]:null});pend=null}else pend=x}
+    else pend=null;
+  });
+  if(!games.length)return {lines:[],team:""};
+  let tgt=team;
+  if(!games.some(g=>nameSim(g.h,tgt)>=.7||nameSim(g.a,tgt)>=.7)){
+    const cnt={};games.forEach(g=>[g.h,g.a].forEach(n=>{const k=normN(n);cnt[k]=(cnt[k]||0)+1}));
+    tgt=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0][0];
+  }
+  const lines=[];
+  games.forEach(g=>{
+    const sh=nameSim(g.h,tgt),sa=nameSim(g.a,tgt);if(Math.max(sh,sa)<.7)return;
+    const home=sh>=sa,ft=home?g.ft:[g.ft[1],g.ft[0]],ht=g.ht&&g.ht[0]<=g.ft[0]&&g.ht[1]<=g.ft[1]?(home?g.ht:[g.ht[1],g.ht[0]]):null;
+    lines.push(`${home?"D":"E"} ${ft[0]}-${ft[1]}${ht?` (${ht[0]}-${ht[1]})`:""}  ${home?g.a:g.h}`);
+  });
+  return {lines:lines.slice(0,10),team:tgt};
+}
+let ocrTarget="capture";
+function applyForm(key,rows,src){
+  const st=$("formStatus"),team=key==="formA"?A():B(),r=resultsToForm(rows,team);
+  if(!r.lines.length){st.className="status err";st.textContent=`Aucun résultat reconnu ${src}. Il faut voir les deux équipes et le score de chaque match. Vous pouvez aussi taper les matchs à la main.`;return}
+  S[key]=r.lines.join("\n");$(key).value=S[key];S.sample=false;save();renderAll();
+  const noHt=r.lines.filter(l=>!/\(/.test(l)).length;
+  st.className="status";st.textContent=`${r.lines.length} match(s) lus pour ${team} ${src}.`+(noHt?` ${noHt} sans score à la mi-temps.`:"")+" Vérifiez D/E et les scores.";
+}
+
 /* --- Lecture du texte --- */
 const NOISE=/\b(pronostics?|prono|tips?|prediction|pr[ée]dictions?|conseil|cotes?|odds|r[ée]sultats?|live|direct|ft|ht|mt|termin[ée]|aujourd'hui|demain|today|tomorrow|match|matchs|home|away|draw|nul|oui|non|yes|no|over|under|plus|moins|btts|gg|ng|1x2|bet|paris?|mise|voir|stats?|h2h|vs)\b/gi;
 function cleanName(t){
@@ -905,8 +1052,14 @@ function addParsed(list,src){
   st.className="status";st.textContent=`${added} match(s) ajouté(s) ${src}`+(ready<list.length?` · ${list.length-ready} sans cotes complètes : complétez-les.`:"")+" Vérifiez les noms ci-dessous.";
 }
 window.__ocrCb=function(json){
-  const st=$("capStatus");$("capPick").disabled=false;
+  const tgt=ocrTarget;ocrTarget="capture";
+  const st=tgt==="capture"?$("capStatus"):$("formStatus");$("capPick").disabled=false;
   let d;try{d=JSON.parse(json)}catch(e){st.className="status err";st.textContent="Réponse illisible.";return}
+  if(tgt!=="capture"){
+    if(d.cancel){st.textContent="";return}
+    if(d.error){st.className="status err";st.textContent=d.error;return}
+    applyForm(tgt,rowsFromOcr(d.lines||[]),`sur ${d.images>1?"les captures":"la capture"}`);return;
+  }
   if(d.cancel){st.textContent="";return}
   if(d.error){st.className="status err";st.textContent=d.error;return}
   const rows=rowsFromOcr(d.lines||[]);
@@ -996,14 +1149,14 @@ function renderCapResults(){
 }
 $("capResults").addEventListener("click",e=>{const b=e.target.closest("[data-det]");if(!b)return;const m=S.capture[+b.dataset.det];
   if((S.teamA||"").toLowerCase()!==m.home.toLowerCase()||(S.teamB||"").toLowerCase()!==m.away.toLowerCase()){S.matches=[];S.formA="";S.formB=""}
-  S.teamA=m.home;S.teamB=m.away;$("teamA").value=m.home;$("teamB").value=m.away;S.sample=false;S.venue="A";
+  S.teamA=m.home;S.teamB=m.away;$("teamA").value=m.home;$("teamB").value=m.away;S.sample=false;S.venue="A";S.ctx={};S.live={min:"",a:"",b:""};["liveMin","liveA","liveB"].forEach(id=>$(id).value="");
   S.odds={"1":m.o1,"N":m.oN,"2":m.o2,o25:m.oO,u25:m.oU};teamIds=null;save();
   $("formA").value=S.formA;$("formB").value=S.formB;
   $("markets").textContent="";renderRows();renderLinks();renderAll();showTab("analyse");
   toast("Ajoutez la forme récente des deux équipes pour affiner l'analyse");});
 function renderCapture(){renderCapList();renderCapResults()}
 
-function renderAll(){model();renderBoard();renderTrends();renderCapture();renderAnalyse();renderMarkets();renderBank();renderJournal();renderCombo()}
+function renderAll(){model();renderCtx();renderLive();renderBoard();renderTrends();renderCapture();renderAnalyse();renderMarkets();renderBank();renderJournal();renderCombo()}
 function edited(rows){S.sample=false;save();if(rows)renderRows();renderAll()}
 
 /* ---------- ONGLETS ---------- */
@@ -1020,6 +1173,28 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>showTab(b.
 /* ---------- SAISIES ---------- */
 ["teamA","teamB"].forEach(id=>{$(id).value=S[id]||"";$(id).onchange=e=>{S[id]=e.target.value.trim();renderLinks();edited(true)}});
 $("venue").onchange=e=>{S.venue=e.target.value;save();renderAll()};
+document.querySelectorAll("[data-ocr]").forEach(b=>b.onclick=()=>{const st=$("formStatus");
+  if(window.AndroidOcr&&AndroidOcr.pick){ocrTarget=b.dataset.ocr;st.className="status";st.textContent="Lecture de la capture…";AndroidOcr.pick()}
+  else{st.className="status err";st.textContent="La lecture des captures fonctionne dans l'application Android. Ici, collez le texte dans la case puis touchez « Convertir »."}});
+document.querySelectorAll("[data-conv]").forEach(b=>b.onclick=()=>{const k=b.dataset.conv,t=$(k).value;
+  if(!t.trim()){$("formStatus").className="status err";$("formStatus").textContent="Collez d'abord le texte des résultats dans la case.";return}
+  applyForm(k,t.split(/\r?\n/).filter(x=>x.trim()),"dans le texte")});
+/* sauvegarde */
+function backupText(){const c=JSON.parse(JSON.stringify(S));delete c.apiKey;return JSON.stringify({app:"FootAnalyse",v:2,date:today(),data:c})}
+$("bkShare").onclick=()=>{const t=backupText();if(window.AndroidShare&&AndroidShare.text){AndroidShare.text("Sauvegarde Foot Analyse "+today(),t)}else{$("bkText").value=t;$("bkStatus").className="status";$("bkStatus").textContent="Le partage fonctionne dans l'application Android. Ici, copiez la sauvegarde."}};
+$("bkCopy").onclick=async()=>{const t=backupText(),st=$("bkStatus");
+  try{await navigator.clipboard.writeText(t);st.className="status";st.textContent="Sauvegarde copiée. Collez-la dans une note ou un message pour la garder."}
+  catch(e){const ta=$("bkText");ta.value=t;ta.closest("details").open=true;ta.focus();ta.select();try{document.execCommand("copy");st.className="status";st.textContent="Sauvegarde copiée."}catch(_){st.className="status";st.textContent="Sélectionnez le texte affiché et copiez-le."}}};
+$("bkRestore").onclick=()=>{const st=$("bkStatus"),box=$("bkConfirm");let d;
+  try{d=JSON.parse($("bkText").value.trim())}catch(e){st.className="status err";st.textContent="Ce texte n'est pas une sauvegarde Foot Analyse.";return}
+  if(!d||d.app!=="FootAnalyse"||!d.data){st.className="status err";st.textContent="Ce texte n'est pas une sauvegarde Foot Analyse.";return}
+  box.innerHTML=`<div class="confirm"><span>Remplacer toutes les données actuelles par la sauvegarde du ${esc(d.date||"?")} (${(d.data.bets||[]).length} paris) ?</span><button class="primary small" id="bkYes">Remplacer</button><button class="small" id="bkNo">Annuler</button></div>`;
+  $("bkNo").onclick=()=>{box.innerHTML=""};
+  $("bkYes").onclick=()=>{const key=S.apiKey;S=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),d.data);S.apiKey=key;save();location.reload()};};
+$("ctxBox").addEventListener("change",e=>{const t=e.target.dataset.t,k=e.target.dataset.k;if(!t)return;ctxOf(t)[k]=+e.target.value;save();renderAll()});
+$("ctxReset").onclick=()=>{S.ctx={};save();renderAll()};
+S.live=S.live||{min:"",a:"",b:""};
+[["liveMin","min"],["liveA","a"],["liveB","b"]].forEach(([id,k])=>{$(id).value=S.live[k]||"";$(id).oninput=()=>{S.live[k]=$(id).value.trim();save();renderLive()}});
 $("league").value=S.league||"general";$("league").onchange=e=>{S.league=e.target.value;save();renderAll()};
 ["formA","formB"].forEach(id=>{const t=$(id);t.value=S[id]||"";let tm;
   t.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S[id]=t.value;S.sample=false;save();renderAll()},400)};});
